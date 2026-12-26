@@ -389,27 +389,44 @@
       }
     }
 
-    // Add a tiny status LED to the lower-right edge of the route bullet.
+    // Draw a distinct LED-style status badge over the lower-right edge
+    // of the route bullet. Service changes use a triangle; delays use a circle.
     // Good Service intentionally leaves the route bullet unchanged.
     function drawServiceIndicator(status, centerRow, centerCol, radius) {
-      const color = status === 'Service Change'
-        ? COLOR_ORANGE
-        : status === 'Delays'
-          ? COLOR_RED
-          : null;
-      if (!color) return;
+      if (status !== 'Service Change' && status !== 'Delays') return;
 
-      // Seven lit matrix dots form a compact 3x3 circular indicator.
-      // Keep every surrounding dot in its normal background state; do not
-      // paint a black bezel over the route bullet.
-      const ledRow = centerRow + radius - 4;
-      const ledCol = centerCol + radius - 4;
-      for (let rowOffset = -1; rowOffset <= 1; rowOffset++) {
-        for (let colOffset = -1; colOffset <= 1; colOffset++) {
-          if (rowOffset * rowOffset + colOffset * colOffset <= 2) {
-            setDot(ledRow + rowOffset, ledCol + colOffset, color);
+      const badgeCenterRow = centerRow + radius - 2;
+      const badgeCenterCol = centerCol + radius - 2;
+
+      if (status === 'Service Change') {
+        // Amber warning triangle, 9 dots tall/wide, with a dark exclamation.
+        const triangleRows = [1, 3, 5, 7, 9, 9, 9, 9];
+        for (let r = 0; r < triangleRows.length; r++) {
+          const halfWidth = Math.floor(triangleRows[r] / 2);
+          for (let c = -halfWidth; c <= halfWidth; c++) {
+            setDot(badgeCenterRow - 4 + r, badgeCenterCol + c, COLOR_ORANGE);
           }
         }
+
+        // Dark exclamation mark cut into the illuminated triangle.
+        setDot(badgeCenterRow - 2, badgeCenterCol, '#080808');
+        setDot(badgeCenterRow - 1, badgeCenterCol, '#080808');
+        setDot(badgeCenterRow, badgeCenterCol, '#080808');
+        setDot(badgeCenterRow + 2, badgeCenterCol, '#080808');
+      } else {
+        // Red circular delay badge with a dark exclamation mark.
+        for (let r = -4; r <= 4; r++) {
+          for (let c = -4; c <= 4; c++) {
+            if (r * r + c * c <= 16) {
+              setDot(badgeCenterRow + r, badgeCenterCol + c, COLOR_RED);
+            }
+          }
+        }
+
+        setDot(badgeCenterRow - 2, badgeCenterCol, '#080808');
+        setDot(badgeCenterRow - 1, badgeCenterCol, '#080808');
+        setDot(badgeCenterRow, badgeCenterCol, '#080808');
+        setDot(badgeCenterRow + 2, badgeCenterCol, '#080808');
       }
     }
 
