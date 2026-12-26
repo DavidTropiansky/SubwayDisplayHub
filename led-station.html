@@ -399,17 +399,18 @@
           : null;
       if (!color) return;
 
+      // Seven lit matrix dots form a compact 3x3 circular indicator.
+      // Keep every surrounding dot in its normal background state; do not
+      // paint a black bezel over the route bullet.
       const ledRow = centerRow + radius - 4;
       const ledCol = centerCol + radius - 4;
-
-      // A dark bezel around one illuminated matrix dot keeps it visible
-      // against every route color without making it visually dominant.
       for (let rowOffset = -1; rowOffset <= 1; rowOffset++) {
         for (let colOffset = -1; colOffset <= 1; colOffset++) {
-          setDot(ledRow + rowOffset, ledCol + colOffset, '#080808');
+          if (rowOffset * rowOffset + colOffset * colOffset <= 2) {
+            setDot(ledRow + rowOffset, ledCol + colOffset, color);
+          }
         }
       }
-      setDot(ledRow, ledCol, color);
     }
 
     // Draw a dotted separator line
